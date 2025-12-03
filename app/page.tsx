@@ -1,65 +1,100 @@
-import Image from "next/image";
+'use client';
+
+import { useState } from 'react';
+import { ShieldCheck, RefreshCw, LogOut, User as UserIcon } from 'lucide-react';
+import UploadForm from '@/components/UploadForm';
+import DocumentList from '@/components/DocumentList';
+import { useAuth } from '@/components/AuthContext';
 
 export default function Home() {
+  const { user, logout } = useAuth();
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+
+  const handleUploadSuccess = () => {
+    setRefreshTrigger(prev => prev + 1);
+  };
+
+  if (!user) {
+    return null;
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <main className="min-h-screen bg-slate-50 text-slate-900 font-sans">
+      {/* Header */}
+      <header className="bg-white border-b border-slate-200 sticky top-0 z-10">
+        <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="bg-indigo-600 p-2 rounded-lg">
+              <ShieldCheck className="w-6 h-6 text-white" />
+            </div>
+            <h1 className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-violet-600">
+              SecureDoc Exchange
+            </h1>
+          </div>
+          
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 text-sm text-slate-600 bg-slate-100 px-3 py-1.5 rounded-full">
+              <UserIcon className="w-4 h-4" />
+              <span className="font-medium">{user.name}</span>
+              <span className="text-xs bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full font-semibold">
+                {user.role}
+              </span>
+            </div>
+            
+            <button 
+              onClick={logout}
+              className="p-2 hover:bg-slate-100 rounded-full text-slate-500 hover:text-red-600 transition-colors"
+              title="Sign Out"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+              <LogOut className="w-5 h-5" />
+            </button>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </header>
+
+      <div className="max-w-5xl mx-auto px-6 py-10 space-y-8">
+        {/* Hero / Upload Section */}
+        <section className="grid md:grid-cols-3 gap-8">
+          {user.role === 'IMPORTER' ? (
+            <div className="md:col-span-1 space-y-4">
+              <h2 className="text-2xl font-semibold text-slate-800">Upload Document</h2>
+              <p className="text-slate-600 text-sm leading-relaxed">
+                Select a file to securely encrypt and store on the IPFS network. 
+              </p>
+              <UploadForm onSuccess={handleUploadSuccess} role={user.role} />
+            </div>
+          ) : (
+            <div className="md:col-span-1 space-y-4">
+              <h2 className="text-2xl font-semibold text-slate-800">Welcome</h2>
+              <p className="text-slate-600 text-sm leading-relaxed">
+                {user.role === 'IMPORTER_BANK' && "Review submitted documents from importers."}
+                {user.role === 'EXPORTER_BANK' && "Approve or reject reviewed documents."}
+                {user.role === 'EXPORTER' && "View and download approved documents."}
+              </p>
+              <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-6 text-center">
+                <ShieldCheck className="w-12 h-12 text-indigo-600 mx-auto mb-3" />
+                <h3 className="font-medium text-indigo-900">Secure Access</h3>
+                <p className="text-indigo-700 text-sm mt-1">Your documents are encrypted and safe.</p>
+              </div>
+            </div>
+          )}
+
+          {/* List Section */}
+          <div className="md:col-span-2 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-2xl font-semibold text-slate-800">Stored Documents</h2>
+              <button 
+                onClick={() => setRefreshTrigger(prev => prev + 1)}
+                className="p-2 hover:bg-slate-100 rounded-full transition-colors"
+                title="Refresh List"
+              >
+                <RefreshCw className="w-5 h-5 text-slate-500" />
+              </button>
+            </div>
+            <DocumentList key={refreshTrigger} role={user.role} />
+          </div>
+        </section>
+      </div>
+    </main>
   );
 }

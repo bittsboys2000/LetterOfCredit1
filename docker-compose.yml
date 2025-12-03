@@ -1,0 +1,59 @@
+
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: secure-doc-postgres
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: secure_docs
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  ipfs:
+    image: ipfs/kubo:latest
+    container_name: secure-doc-ipfs
+    environment:
+      IPFS_PROFILE: server
+    ports:
+      - "4002:4001"
+      - "5002:5001"
+      - "8081:8080"
+    volumes:
+      - ipfs_data:/data/ipfs
+    networks:
+      - app-network
+
+  besu:
+    image: hyperledger/besu:latest
+    container_name: besu-node
+    ports:
+      - "8545:8545"  # HTTP JSON-RPC
+      - "8546:8546"  # WebSocket
+      - "30303:30303"  # P2P
+    environment:
+      - BESU_NETWORK=dev
+      - BESU_RPC_HTTP_ENABLED=true
+      - BESU_RPC_HTTP_HOST=0.0.0.0
+      - BESU_RPC_HTTP_PORT=8545
+      - BESU_RPC_HTTP_CORS_ORIGINS=*
+      - BESU_RPC_WS_ENABLED=true
+      - BESU_MINER_ENABLED=true
+      - BESU_MINER_COINBASE=0xfe3b557e8fb62b89f4916b721be55ceb828dbd73
+    volumes:
+      - besu-data:/var/lib/besu
+    networks:
+      - app-network
+
+volumes:
+  postgres_data:
+  ipfs_data:
+  besu-data:
+
+networks:
+  app-network:
+    driver: bridge

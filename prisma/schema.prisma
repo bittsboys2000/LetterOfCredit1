@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  BANK
+  CUSTOMER
+}
+
+model User {
+  id        String     @id @default(uuid())
+  name      String
+  email     String     @unique
+  password  String
+  role      Role
+  createdAt DateTime   @default(now())
+  uploadedDocuments Document[] @relation("UploadedDocuments")
+  receivedDocuments Document[] @relation("ReceivedDocuments")
+}
+
+model Document {
+  id        String   @id @default(uuid())
+  name      String
+  cid       String
+  iv        String
+  mimeType  String
+  size      Int
+  createdAt DateTime @default(now())
+  userId    String
+  user      User     @relation("UploadedDocuments", fields: [userId], references: [id])
+  customerId String?
+  customer  User?    @relation("ReceivedDocuments", fields: [customerId], references: [id])
+}
