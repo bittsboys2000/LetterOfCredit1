@@ -28,10 +28,10 @@ export default function Home() {
               <ShieldCheck className="w-6 h-6 text-white" />
             </div>
             <h1 className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-violet-600">
-              SecureDoc Exchange
+              Letter of Credit Platform
             </h1>
           </div>
-          
+
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2 text-sm text-slate-600 bg-slate-100 px-3 py-1.5 rounded-full">
               <UserIcon className="w-4 h-4" />
@@ -40,8 +40,8 @@ export default function Home() {
                 {user.role}
               </span>
             </div>
-            
-            <button 
+
+            <button
               onClick={logout}
               className="p-2 hover:bg-slate-100 rounded-full text-slate-500 hover:text-red-600 transition-colors"
               title="Sign Out"
@@ -59,7 +59,7 @@ export default function Home() {
             <div className="md:col-span-1 space-y-4">
               <h2 className="text-2xl font-semibold text-slate-800">Upload Document</h2>
               <p className="text-slate-600 text-sm leading-relaxed">
-                Select a file to securely encrypt and store on the IPFS network. 
+                Select a file to securely encrypt and store on the IPFS network.
               </p>
               <UploadForm onSuccess={handleUploadSuccess} role={user.role} />
             </div>
@@ -83,7 +83,7 @@ export default function Home() {
           <div className="md:col-span-2 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-2xl font-semibold text-slate-800">Stored Documents</h2>
-              <button 
+              <button
                 onClick={() => setRefreshTrigger(prev => prev + 1)}
                 className="p-2 hover:bg-slate-100 rounded-full transition-colors"
                 title="Refresh List"

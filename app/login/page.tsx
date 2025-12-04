@@ -72,7 +72,7 @@ export default function LoginPage() {
           <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-violet-600 mb-2">
             Welcome Back
           </h1>
-          <p className="text-slate-600">Sign in to SecureDoc Exchange</p>
+          <p className="text-slate-600">Sign in to Letter of Credit Platform</p>
         </div>
 
         {/* Form */}

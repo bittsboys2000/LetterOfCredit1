@@ -4,9 +4,9 @@ import { getSession } from '@/lib/auth';
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    
+
     // Forward to Rust backend
-    const res = await fetch('http://localhost:8080/api/auth/login', {
+    const res = await fetch('http://host.docker.internal:8080/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),

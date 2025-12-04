@@ -1,9 +1,9 @@
+use crate::db::DbPool;
+use crate::models::{Role, User};
 use actix_web::{web, HttpResponse, Responder, Scope};
 use bcrypt::{hash, verify, DEFAULT_COST};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
-use crate::db::DbPool;
-use crate::models::{User, Role};
 
 #[derive(Serialize, Deserialize)]
 pub struct RegisterRequest {
@@ -27,19 +27,18 @@ pub struct UserResponse {
     pub role: Role,
 }
 
-pub async fn register(
-    pool: web::Data<DbPool>,
-    item: web::Json<RegisterRequest>,
-) -> impl Responder {
+pub async fn register(pool: web::Data<DbPool>, item: web::Json<RegisterRequest>) -> impl Responder {
     let hashed_password = match hash(&item.password, DEFAULT_COST) {
         Ok(h) => h,
-        Err(_) => return HttpResponse::InternalServerError().json(serde_json::json!({
-            "error": "Password hashing failed"
-        })),
+        Err(_) => {
+            return HttpResponse::InternalServerError().json(serde_json::json!({
+                "error": "Password hashing failed"
+            }))
+        }
     };
 
     let id = Uuid::new_v4().to_string();
-    
+
     // Convert role to string for database
     let role_str = match item.role {
         Role::Importer => "IMPORTER",
@@ -47,7 +46,7 @@ pub async fn register(
         Role::Exporter => "EXPORTER",
         Role::ExporterBank => "EXPORTER_BANK",
     };
-    
+
     let result = sqlx::query(
         r#"INSERT INTO "User" (id, name, email, password, role, "createdAt") VALUES ($1, $2, $3, $4, $5::"Role", $6)"#
     )
@@ -76,10 +75,7 @@ pub async fn register(
     }
 }
 
-pub async fn login(
-    pool: web::Data<DbPool>,
-    item: web::Json<LoginRequest>,
-) -> impl Responder {
+pub async fn login(pool: web::Data<DbPool>, item: web::Json<LoginRequest>) -> impl Responder {
     let user = sqlx::query_as::<_, User>("SELECT * FROM \"User\" WHERE email = $1")
         .bind(&item.email)
         .fetch_optional(pool.get_ref())
@@ -112,23 +108,50 @@ pub async fn login(
 
 //get all the customers for ui
 pub async fn get_customers(pool: web::Data<DbPool>) -> impl Responder {
-    
     let users = sqlx::query_as::<_, User>("SELECT * FROM \"User\" WHERE role = 'CUSTOMER'")
         .fetch_all(pool.get_ref())
         .await;
 
     match users {
         Ok(users) => {
-            let response: Vec<UserResponse> = users.into_iter().map(|u| UserResponse {
-                id: u.id,
-                name: u.name,
-                email: u.email,
-                role: u.role,
-            }).collect();
+            let response: Vec<UserResponse> = users
+                .into_iter()
+                .map(|u| UserResponse {
+                    id: u.id,
+                    name: u.name,
+                    email: u.email,
+                    role: u.role,
+                })
+                .collect();
             HttpResponse::Ok().json(response)
         }
         Err(e) => HttpResponse::InternalServerError().json(serde_json::json!({
             "error": format!("Failed to fetch customers: {}", e)
+        })),
+    }
+}
+
+pub async fn get_exporters(pool: web::Data<DbPool>) -> impl Responder {
+    let users =
+        sqlx::query_as::<_, User>("SELECT * FROM \"User\" WHERE role = 'EXPORTER'::\"Role\"")
+            .fetch_all(pool.get_ref())
+            .await;
+
+    match users {
+        Ok(users) => {
+            let response: Vec<UserResponse> = users
+                .into_iter()
+                .map(|u| UserResponse {
+                    id: u.id,
+                    name: u.name,
+                    email: u.email,
+                    role: u.role,
+                })
+                .collect();
+            HttpResponse::Ok().json(response)
+        }
+        Err(e) => HttpResponse::InternalServerError().json(serde_json::json!({
+            "error": format!("Failed to fetch exporters: {}", e)
         })),
     }
 }
@@ -142,4 +165,5 @@ pub fn auth_routes() -> Scope {
 pub fn user_routes() -> Scope {
     web::scope("/users")
         .route("/customers", web::get().to(get_customers))
+        .route("/exporters", web::get().to(get_exporters))
 }

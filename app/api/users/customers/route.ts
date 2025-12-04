@@ -9,8 +9,8 @@ export async function GET() {
     }
 
     // Forward to Rust backend
-    const res = await fetch('http://localhost:8080/api/users/customers');
-    
+    const res = await fetch('http://host.docker.internal:8080/api/users/customers');
+
     if (!res.ok) {
       throw new Error('Failed to fetch customers from backend');
     }

@@ -43,7 +43,7 @@ export default function DocumentList({ role }: { role: string }) {
       const res = await fetch(`/api/documents/${docId}/${action}`, {
         method: 'POST',
       });
-      
+
       if (res.ok) {
         await fetchDocuments();
       } else {
@@ -135,19 +135,19 @@ export default function DocumentList({ role }: { role: string }) {
                   <div className="flex items-center justify-end gap-2">
                     {/* View Action (All roles can view) */}
                     {/* View Action (All roles can view) */}
-                      <a 
-                        href={`/api/documents/${doc.id}/download?inline=true`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-700 rounded-lg text-xs font-medium transition-all shadow-sm hover:shadow"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5" />
-                        View
-                      </a>
+                    <a
+                      href={`/api/documents/${doc.id}/download?inline=true`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-700 rounded-lg text-xs font-medium transition-all shadow-sm hover:shadow"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      View
+                    </a>
 
-                    {/* Download Action (Only Importer/Exporter) */}
-                    {(role === 'IMPORTER' || role === 'EXPORTER') && (
-                      <a 
+                    {/* Download Action (Only Exporter) */}
+                    {(role === 'EXPORTER') && (
+                      <a
                         href={`/api/documents/${doc.id}/download`}
                         className="inline-flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-700 rounded-lg text-xs font-medium transition-all shadow-sm hover:shadow"
                       >

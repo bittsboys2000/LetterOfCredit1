@@ -60,7 +60,7 @@ export default function RegisterPage() {
           <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-violet-600 mb-2">
             Create Account
           </h1>
-          <p className="text-slate-600">Join SecureDoc Exchange</p>
+          <p className="text-slate-600">Join Letter of Credit Platform</p>
         </div>
 
         {/* Form */}
@@ -116,9 +116,7 @@ export default function RegisterPage() {
                 className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all bg-white text-slate-900"
               >
                 <option value="IMPORTER">Importer</option>
-                <option value="IMPORTER_BANK">Importer Bank</option>
                 <option value="EXPORTER">Exporter</option>
-                <option value="EXPORTER_BANK">Exporter Bank</option>
               </select>
             </div>
 
