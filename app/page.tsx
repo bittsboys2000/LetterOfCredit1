@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { ShieldCheck, RefreshCw, LogOut, User as UserIcon } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { ShieldCheck, RefreshCw, LogOut, User as UserIcon, ArrowLeft, ChevronRight } from 'lucide-react';
 import UploadForm from '@/components/UploadForm';
 import DocumentList from '@/components/DocumentList';
 import { useAuth } from '@/components/AuthContext';
@@ -9,6 +9,23 @@ import { useAuth } from '@/components/AuthContext';
 export default function Home() {
   const { user, logout } = useAuth();
   const [refreshTrigger, setRefreshTrigger] = useState(0);
+
+  // Exporter Selection State
+  const [exporters, setExporters] = useState<{ id: string, name: string }[]>([]);
+  const [selectedExporter, setSelectedExporter] = useState<{ id: string, name: string } | null>(null);
+
+  useEffect(() => {
+    if (user?.role === 'IMPORTER') {
+      fetch('/api/users/exporters')
+        .then(res => res.json())
+        .then(data => {
+          if (Array.isArray(data)) {
+            setExporters(data);
+          }
+        })
+        .catch(err => console.error(err));
+    }
+  }, [user]);
 
   const handleUploadSuccess = () => {
     setRefreshTrigger(prev => prev + 1);
@@ -57,13 +74,52 @@ export default function Home() {
         <section className="grid md:grid-cols-3 gap-8">
           {user.role === 'IMPORTER' ? (
             <div className="md:col-span-1 space-y-4">
-              <h2 className="text-2xl font-semibold text-slate-800">Upload Document</h2>
-              <p className="text-slate-600 text-sm leading-relaxed">
-                Select a file to securely encrypt and store on the IPFS network.
-              </p>
-              <UploadForm onSuccess={handleUploadSuccess} role={user.role} />
+
+              {!selectedExporter ? (
+                // STEP 1: SELECT EXPORTER
+                <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                  <h2 className="text-xl font-semibold text-slate-800 mb-2">Select Exporter</h2>
+                  <p className="text-slate-600 text-sm mb-4">
+                    Choose the exporter you are sending documents to.
+                  </p>
+                  <div className="space-y-2">
+                    {exporters.map(exp => (
+                      <button
+                        key={exp.id}
+                        onClick={() => setSelectedExporter(exp)}
+                        className="w-full flex items-center justify-between p-3 rounded-lg border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50 transition-all group text-left"
+                      >
+                        <span className="font-medium text-slate-700 group-hover:text-indigo-700">{exp.name}</span>
+                        <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-500" />
+                      </button>
+                    ))}
+                    {exporters.length === 0 && (
+                      <p className="text-sm text-slate-500 italic">No exporters found.</p>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                // STEP 2: UPLOAD FORM
+                <div className="space-y-4">
+                  <button
+                    onClick={() => setSelectedExporter(null)}
+                    className="flex items-center gap-1 text-sm text-slate-500 hover:text-indigo-600 transition-colors"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                    Change Exporter
+                  </button>
+                  <UploadForm
+                    onSuccess={handleUploadSuccess}
+                    role={user.role}
+                    exporterId={selectedExporter.id}
+                    exporterName={selectedExporter.name}
+                  />
+                </div>
+              )}
+
             </div>
           ) : (
+            // OTHER ROLES WELCOME
             <div className="md:col-span-1 space-y-4">
               <h2 className="text-2xl font-semibold text-slate-800">Welcome</h2>
               <p className="text-slate-600 text-sm leading-relaxed">

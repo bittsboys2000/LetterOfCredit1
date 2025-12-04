@@ -1,29 +1,20 @@
 'use client';
 
-import { useState, useRef, useEffect, ChangeEvent, FormEvent } from 'react';
+import { useState, useRef, ChangeEvent, FormEvent } from 'react';
 import { Upload, Loader2, CheckCircle, AlertCircle, FileText, User } from 'lucide-react';
 
-export default function UploadForm({ onSuccess, role }: { onSuccess: () => void; role: string }) {
+interface UploadFormProps {
+  onSuccess: () => void;
+  role: string;
+  exporterId: string;
+  exporterName: string;
+}
+
+export default function UploadForm({ onSuccess, role, exporterId, exporterName }: UploadFormProps) {
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const [exporters, setExporters] = useState<{ id: string, name: string }[]>([]);
-  const [selectedExporter, setSelectedExporter] = useState('');
-
-  useEffect(() => {
-    if (role === 'IMPORTER') {
-      fetch('/api/users/exporters')
-        .then(res => res.json())
-        .then(data => {
-          if (Array.isArray(data)) {
-            setExporters(data);
-          }
-        })
-        .catch(err => console.error(err));
-    }
-  }, [role]);
 
   // Only show upload form for IMPORTER role
   if (role !== 'IMPORTER') {
@@ -39,8 +30,8 @@ export default function UploadForm({ onSuccess, role }: { onSuccess: () => void;
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!file || !selectedExporter) {
-      alert("Please select a file and an exporter.");
+    if (!file || !exporterId) {
+      alert("Missing file or exporter configuration.");
       return;
     }
 
@@ -49,7 +40,7 @@ export default function UploadForm({ onSuccess, role }: { onSuccess: () => void;
 
     const formData = new FormData();
     formData.append('file', file);
-    formData.append('exporterId', selectedExporter);
+    formData.append('exporterId', exporterId);
 
     try {
       const res = await fetch('/api/upload', {
@@ -61,7 +52,6 @@ export default function UploadForm({ onSuccess, role }: { onSuccess: () => void;
 
       setStatus('success');
       setFile(null);
-      setSelectedExporter('');
       if (fileInputRef.current) fileInputRef.current.value = '';
       onSuccess();
 
@@ -77,27 +67,15 @@ export default function UploadForm({ onSuccess, role }: { onSuccess: () => void;
 
   return (
     <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 mb-8">
-      <h2 className="text-lg font-semibold text-slate-800 mb-4">Upload New Document</h2>
-      <form onSubmit={handleSubmit} className="space-y-4">
-
-        {/* Exporter Selection */}
-        <div>
-          <label className="block text-sm font-medium text-slate-700 mb-2">Select Exporter</label>
-          <div className="relative">
-            <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-            <select
-              value={selectedExporter}
-              onChange={(e) => setSelectedExporter(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white text-slate-900 appearance-none"
-              required
-            >
-              <option value="">Choose an Exporter...</option>
-              {exporters.map(exp => (
-                <option key={exp.id} value={exp.id}>{exp.name}</option>
-              ))}
-            </select>
-          </div>
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-lg font-semibold text-slate-800">Upload New Document</h2>
+        <div className="flex items-center gap-2 text-sm text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
+          <User className="w-4 h-4" />
+          <span>To: {exporterName}</span>
         </div>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-4">
 
         {/* File Upload Area */}
         <div
@@ -130,9 +108,9 @@ export default function UploadForm({ onSuccess, role }: { onSuccess: () => void;
 
         <button
           type="submit"
-          disabled={!file || !selectedExporter || uploading}
+          disabled={!file || uploading}
           className={`w-full py-2.5 px-4 rounded-lg font-medium flex items-center justify-center gap-2 transition-all
-            ${!file || !selectedExporter || uploading
+            ${!file || uploading
               ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
               : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-md hover:shadow-lg'}
           `}

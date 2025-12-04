@@ -226,6 +226,7 @@ pub async fn list_documents(
 
 pub async fn download_document(
     pool: web::Data<DbPool>,
+    blockchain: web::Data<Option<crate::blockchain::BlockchainClient>>,
     path: web::Path<String>,
     req: actix_web::HttpRequest,
 ) -> impl Responder {
@@ -264,6 +265,25 @@ pub async fn download_document(
             println!(" [DOWNLOAD] Document found: {}", doc.name);
             println!(" [DOWNLOAD] MIME type: {}", doc.mime_type);
             println!(" [DOWNLOAD] CID: {}", doc.cid);
+
+            // Verify on Blockchain
+            if let Some(bc) = blockchain.get_ref() {
+                println!("[DOWNLOAD] Verifying integrity on blockchain...");
+                match bc.verify_document(&doc.id, &doc.cid).await {
+                    Ok(valid) => {
+                        if valid {
+                            println!("[DOWNLOAD] ✅ Blockchain verification PASSED");
+                        } else {
+                            eprintln!(
+                                "[DOWNLOAD] ❌ Blockchain verification FAILED (CID mismatch)"
+                            );
+                        }
+                    }
+                    Err(e) => eprintln!("[DOWNLOAD] ⚠️ Blockchain verification error: {}", e),
+                }
+            } else {
+                println!("[DOWNLOAD] Blockchain client not available, skipping verification");
+            }
 
             // Fetch from IPFS
             println!(" [DOWNLOAD] Fetching encrypted data from IPFS...");
